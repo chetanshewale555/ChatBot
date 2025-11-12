@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant AI Info Bot</title>
+    <style>
+        /* Global Styles */
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+            color: #2e7d32;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            width: 100%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 0 0 20px 20px;
+        }
+        header h1 { margin: 0; font-size: 2.5em; }
+        header p { margin: 10px 0 0; font-size: 1.1em; opacity: 0.9; }
+        main {
+            max-width: 700px;
+            width: 95%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .suggestion-btn {
+            background: #81c784;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .suggestion-btn:hover { background: #66bb6a; transform: scale(1.05); }
+        #chat-container {
+            border: 2px solid #a5d6a7;
+            border-radius: 15px;
+            padding: 15px;
+            background: white;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            animation: fadeIn 0.5s ease-in;
+            max-width: 80%;
+        }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        .message.bot { align-self: flex-start; }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .user .avatar { background: #e1f5fe; }
+        .bot .avatar { background: #f1f8e9; }
+        .message-content {
+            background: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .user .message-content { background: #c8e6c9; }
+        .timestamp {
+            font-size: 0.7em;
+            color: #666;
+            margin-top: 5px;
+            text-align: right;
+        }
+        .typing-indicator {
+            display: none;
+            font-style: italic;
+            color: #666;
+            animation: blink 1.5s infinite;
+        }
+        .input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        #user-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #a5d6a7;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #user-input:focus { border-color: #4caf50; }
+        #send-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s, transform 0.2s;
+        }
+        #send-btn:hover { background: linear-gradient(135deg, #388e3c, #43a047); transform: scale(1.05); }
+        #clear-btn {
+            padding: 8px 15px;
+            background: #ff7043;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            margin-top: 10px;
+            align-self: center;
+        }
+        #clear-btn:hover { background: #e64a19; }
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 -4px 8px rgba(0,0,0,0.2);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        @media (max-width: 600px) {
+            header h1 { font-size: 2em; }
+            #chat-container { height: 350px; }
+            .message { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌿 AI PLANT CHAT Bot</h1>
+        <p>Your friendly guide to all things green! Ask about plants below.</p>
+    </header>
+    <main>
+        <div class="suggestions">
+            <button class="suggestion-btn" onclick="sendSuggestion('roses')">🌹 Roses</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('succulents')">🌵 Succulents</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('basil')">🌿 Basil</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('orchids')">🪴 Orchids</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('tomatoes')">🍅 Tomatoes</button>
+        </div>
+        <div id="chat-container">
+            <div id="chat-messages">
+                <div class="message bot">
+                    <div class="avatar">🤖</div>
+                    <div class="message-content">
+                        Hello! I'm your Plant AI Info Bot. Ask me about any plant, and I'll share care tips and facts. Try "Tell me about roses" or click a suggestion above!
+                        <div class="timestamp">Just now</div>
+                    </div>
+                </div>
+            </div>
+            <div class="typing-indicator" id="typing">Bot is typing<span>.</span><span>.</span><span>.</span></div>
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="e.g., Tell me about roses" aria-label="Type your plant query">
+                <button id="send-btn" aria-label="Send message">Send</button>
+            </div>
+            <button id="clear-btn" aria-label="Clear chat">Clear Chat</button>
+        </div>
+    </main>
+    <footer>
+        <p>For educational purposes. 🌱</p>
+    </footer>
+    <script>
+        // Plant info (55+ plants)
+      const plantInfo = {
+    "roses": "Roses (Rosa spp.) are iconic flowering plants admired for their beauty and fragrance. They thrive in full sunlight and well-drained loamy soil rich in organic matter. Water regularly, keeping leaves dry to prevent fungal diseases. Roses symbolize love and are used in perfumes, skincare, and decoration \n ,\n  हिंदी: गुलाब सुंदर फूल हैं... \n  , \n मराठी: गुलाब सुंदर फुले आहेत...",
+    
+    "succulents": "Succulents are drought-tolerant plants that store water in thick leaves. They need bright, indirect sunlight and minimal watering (every 2–3 weeks). Ideal for beginners, succulents improve indoor air quality and come in striking shapes and colors.",
+    
+    "tulips": "Tulips (Tulipa spp.) are vibrant spring-blooming bulbs. They grow best in full sun and well-drained soil and should be planted in autumn. Tulips symbolize perfect love and are popular ornamental flowers in gardens and bouquets.",
+    
+    "cactus": "Cacti are desert plants that thrive in full sunlight and sandy soil with minimal water. Known for their resilience, they purify air and come in diverse forms. Many varieties bloom with colorful, short-lived flowers.",
+    
+    "basil": "Basil (Ocimum basilicum) is a popular culinary herb with aromatic leaves. It grows best in full sun and moist, well-drained soil. Besides its culinary use, basil repels insects and has antibacterial properties.",
+    
+    "lavender": "Lavender (Lavandula spp.) loves dry, sunny locations and well-drained soil. Its purple blooms and calming fragrance are used in aromatherapy, skincare, and herbal tea. Lavender also attracts bees and butterflies.",
+    
+    "ferns": "Ferns are shade-loving, humidity-loving plants ideal for indoor spaces and bathrooms. They grow in moist, well-drained soil and help purify air. Ferns date back to prehistoric times and reproduce through spores, not seeds.",
+    
+    "tomatoes": "Tomatoes (Solanum lycopersicum) are sun-loving fruiting plants grown in nutrient-rich, well-drained soil. Regular watering and pruning ensure good yield. Tomatoes are rich in vitamin C and lycopene, promoting heart health.",
+    
+    "sunflowers": "Sunflowers (Helianthus annuus) follow the sun as they grow. They need full sunlight and fertile, well-drained soil. Their seeds are nutritious, and their tall, cheerful blooms symbolize positivity and energy.",
+    
+    "orchids": "Orchids (Orchidaceae family) thrive in humid environments with indirect sunlight. They prefer well-aerated potting mixes like bark. Orchids symbolize beauty and strength and are prized for their long-lasting blooms.",
+    
+    "pothos": "Pothos (Epipremnum aureum) is a hardy vine perfect for low-light areas. It purifies air and grows in soil or water. It’s often called 'Money Plant' and symbolizes prosperity.",
+    
+    "aloe vera": "Aloe vera is a succulent known for its medicinal gel used in skincare and burns. It loves sunlight and should be watered only when the soil dries. It also improves air quality indoors.",
+    
+    "mint": "Mint (Mentha spp.) grows rapidly in moist soil and partial sunlight. It’s best kept in pots to control spreading. Mint is used in teas, toothpaste, and medicines for digestion and freshness.",
+    
+    "bamboo": "Bamboo is a fast-growing grass that thrives in moist, well-drained soil with partial sunlight. It’s used in furniture, crafts, and as a natural air purifier. Symbolically, bamboo represents strength and flexibility.",
+    
+    "lilies": "Lilies (Lilium spp.) are elegant flowers that bloom in full sun and well-drained soil. They come in many colors and have a strong fragrance. Lilies symbolize purity, renewal, and devotion.",
+    
+    "geraniums": "Geraniums (Pelargonium spp.) love sunlight and slightly dry soil. They bloom continuously through warm months and repel mosquitoes. Their vibrant flowers brighten gardens and balconies.",
+    
+    "ivy": "Ivy (Hedera helix) grows well in shade and moist soil. It’s ideal for walls and hanging pots. Ivy improves air quality but can be invasive outdoors if unchecked.",
+    
+    "daisies": "Daisies (Bellis perennis) are cheerful flowers that thrive in full sunlight and fertile soil. They attract pollinators and symbolize innocence and purity. Daisies are also edible and used in herbal remedies.",
+    
+    "peonies": "Peonies (Paeonia spp.) are long-lived perennials with large, fragrant blooms. They thrive in full sun and well-drained soil. Peonies symbolize wealth and romance and are beloved in traditional Asian gardens.",
+    
+    "zinnias": "Zinnias (Zinnia elegans) are colorful, low-maintenance flowers that love full sunlight. They attract butterflies and bloom all summer. Zinnias symbolize friendship and lasting affection.",
+    
+    "rosemary": "Rosemary (Salvia rosmarinus) is a fragrant herb that thrives in full sun and dry soil. It’s used in cooking and aromatherapy and improves memory and concentration.",
+    
+    "cucumbers": "Cucumbers (Cucumis sativus) are vining plants that prefer rich, moist soil and full sunlight. They produce refreshing fruits high in water content and vitamin K.",
+    
+    "default": "I’m sorry, I don’t have information on that plant yet. I know about 50+ plants like roses, tulips, lavender, ferns, orchids, basil, aloe vera, and sunflowers. Try one of those!"
+};
+
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const typingIndicator = document.getElementById('typing');
+
+        function getBotResponse(query) {
+            const lowerQuery = query.toLowerCase();
+            for (const plant in plantInfo) {
+                if (lowerQuery.includes(plant)) {
+                    return plantInfo[plant];
+                }
+            }
+            return plantInfo.default;
+        }
+
+        function addMessage(message, className, avatar) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${className}`;
+            msgDiv.innerHTML = `
+                <div class="avatar">${avatar}</div>
+                <div class="message-content">
+                    ${message}
+                    <div class="timestamp">${new Date().toLocaleTimeString()}</div>
+                </div>
+            `;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendSuggestion(plant) {
+            userInput.value = `Tell me about ${plant}`;
+            sendBtn.click();
+        }
+
+        sendBtn.addEventListener('click', () => {
+            const query = userInput.value.trim();
+            if (query) {
+                addMessage(query, 'user', '👤');
+                userInput.value = '';
+                typingIndicator.style.display = 'block';
+                setTimeout(() => {
+                    typingIndicator.style.display = 'none';
+                    const response = getBotResponse(query);
+                    addMessage(response, 'bot', '🤖');
+                }, 1200);
+            }
+        });
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendBtn.click();
+        });
+
+        clearBtn.addEventListener('click', () => {
+            chatMessages.innerHTML = '';
+            addMessage('Chat cleared! Ask me about plants.', 'bot', '🤖');
+        });
+    </script>
+</body>
+</html>

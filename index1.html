@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soil Awareness | Save Our Earth</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #0fe60f; /* Fixed to solid bright green (removed invalid alpha) */
+      color: #2f2f2f;
+      overflow-x: hidden;
+    }
+
+    header {
+      position: fixed;
+      width: 100%;
+      top: 0;
+      left: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 3rem;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    header h1 {
+      color: #388e3c;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: #2e2e2e;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    nav ul li a:hover {
+      color: #00ff0d; /* Bright green hover as updated */
+    }
+
+    .hero {
+      background: url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1500&q=80') center/cover no-repeat;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: rgb(255, 255, 255);
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+    }
+
+    .hero-content h2 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero-content p {
+      font-size: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-content a {
+      background: #388e3c;
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .hero-content a:hover {
+      background: #2e7d32;
+    }
+
+    section {
+      padding: 5rem 2rem;
+    }
+
+    .about {
+      background: #fff;
+      text-align: center;
+    }
+
+    .about h2 {
+      color: #388e3c;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .about p {
+      max-width: 800px;
+      margin: auto;
+      line-height: 1.8;
+      color: #444;
+    }
+
+    .about img {
+      width: 100%;
+      max-width: 600px;
+      height: auto;
+      margin: 2rem auto 0;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    /* 🌾 Soil Health Tips */
+    .tips {
+      background: #fffde7;
+      text-align: center;
+      padding: 5rem 2rem;
+    }
+
+    .tips h2 {
+      color: #f57f17;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .tips-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .tip-box {
+      width: 260px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .tip-box:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .tip-content {
+      padding: 1.8rem;
+      position: relative;
+      min-height: 220px; /* Increased from 180px for more space */
+    }
+
+    .tip-content img {
+      width: 50px;
+      height: 50px;
+      margin-bottom: 1rem;
+    }
+
+    .tip-content h3 {
+      color: #2e7d32;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .tip-content p {
+      color: #666;
+      font-size: 0.95rem;
+    }
+
+    .tip-details {
+      background: #fff8e1;
+      color: #444;
+      border-top: 1px solid #fbc02d;
+      border-radius: 0 0 15px 15px;
+      position: absolute;
+      left: 0;
+      bottom: -100%;
+      width: 100%;
+      padding: 1rem;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      transition: bottom 0.4s ease;
+      opacity: 0;
+    }
+
+    .tip-box:hover .tip-details {
+      bottom: 0;
+      opacity: 1;
+    }
+
+    .importance {
+      background: #e8f5e9;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      padding: 2rem;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      color: #2e7d32;
+      margin-bottom: 1rem;
+    }
+
+    .card p {
+      color: #444;
+      line-height: 1.6;
+    }
+
+    /* 🌍 Advantages & Disadvantages */
+    .adv-disadv {
+      background: #fff;
+      text-align: center;
+    }
+
+    .adv-disadv h2 {
+      color: #388e3c;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .adv-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem;
+    }
+
+    .adv-box {
+      width: 300px;
+      background: #f1f8e9;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      padding: 2rem;
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+
+    .adv-box:hover {
+      transform: translateY(-8px);
+    }
+
+    .adv-box h3 {
+      color: #2e7d32;
+      margin-bottom: 1rem;
+    }
+
+    .adv-box ul {
+      list-style: none;
+      text-align: left;
+      color: #444;
+    }
+
+    .adv-box ul li {
+      margin-bottom: 0.5rem;
+      position: relative;
+      padding-left: 1.2rem;
+    }
+
+    .adv-box ul li::before {
+      content: "✔️";
+      position: absolute;
+      left: 0;
+    }
+
+    .disadv-box {
+      background: #ffebee;
+    }
+
+    .disadv-box ul li::before {
+      content: "❌";
+    }
+
+    /* 🌱 Conclusion */
+    .conclusion {
+      background: #e8f5e9;
+      text-align: center;
+    }
+
+    .conclusion h2 {
+      color: #2e7d32;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .conclusion p {
+      max-width: 800px;
+      margin: auto;
+      line-height: 1.8;
+      color: #444;
+      font-size: 1rem;
+    }
+
+    .conclusion img {
+      width: 100%;
+      max-width: 500px;
+      height: auto;
+      margin: 2rem auto 0;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    footer {
+      text-align: center;
+      background: #263238;
+      color: white;
+      padding: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        padding: 1rem;
+      }
+      nav ul {
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      .hero-content h2 {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>🌱 Soil Awareness</h1>
+    <nav>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#importance">Importance</a></li>
+        <li><a href="#advantages">Advantages</a></li>
+        <li><a href="#conclusion">Conclusion</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h2>Protect the Soil, Protect the Future 🌍</h2>
+      <p>Healthy soil is the foundation of life. Let’s learn, care, and take action for a greener tomorrow.</p>
+      <a href="#about">Learn More</a>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <h2>About Soil</h2>
+    <p>Soil is more than just dirt – it’s a living ecosystem that supports plant growth, regulates water, and helps fight climate change. Without healthy soil, we lose food security, biodiversity, and a stable environment.</p>
+    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80" alt="Healthy soil ecosystem with plants and microorganisms">
+  </section>
+
+  <section class="tips" id="tips">
+    <h2>Soil Health Tips 🌾</h2>
+    <div class="tips-container">
+      <div class="tip-box">
+        <div class="tip-content">
+          <img src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&w=100&q=80" alt="Organic compost">
+          <h3>Use Organic Compost</h3>
+          <p>Hover to learn more</p>
+          <div class="tip-details">
+            Organic compost enriches soil with nutrients, improves structure, enhances water retention, and supports beneficial microbes.
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <div class="tip-content">
+          <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=100&q=80" alt="Trees and forest">
+          <h3>Plant More Trees</h3>
+          <p>Hover to learn more</p>
+          <div class="tip-details">
+            Trees prevent erosion, improve fertility, and stabilize soil moisture naturally.
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <div class="tip-content">
+          <img src="https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?auto=format&fit=crop&w=100&q=80" alt="Crop rotation in fields">
+          <h3>Rotate Crops</h3>
+          <p>Hover to learn more</p>
+          <div class="tip-details">
+            Crop rotation maintains nutrient balance, reduces pests, and promotes long-term soil health.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="importance" id="importance">
+    <h2>Importance of Soil Conservation</h2>
+    <div class="cards">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=400&q=80" alt="Plants and soil life">
+        <h3>🌿 Supports Life</h3>
+        <p>Soil provides nutrients for plants and is home to billions of organisms essential for our planet’s balance.</p>
+      </div>
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=400&q=80" alt="Water filtration through soil">
+        <h3>💧 Water Filtration</h3>
+        <p>Healthy soil filters rainwater, replenishing groundwater and preventing floods and droughts.</p>
+      </div>
+      <div class="card">
+        <img src="Climate-Regulation (1).jpg" alt="Soil carbon storage">
+        <h3>🌎 Climate Regulation</h3>
+        <p>Soil stores more carbon than the atmosphere and all plants combined, helping fight climate change.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="adv-disadv" id="advantages">
+    <h2>Advantages & Disadvantages of Soil Conservation</h2>
+    <div class="adv-container">
+      <div class="adv-box">
+        <h3>🌱 Advantages</h3>
+        <ul>
+          <li>Prevents soil erosion and nutrient loss.</li>
+          <li>Improves soil fertility and structure.</li>
+          <li>Increases agricultural productivity.</li>
+          <li>Enhances biodiversity and ecosystem balance.</li>
+          <li>Supports long-term sustainability.</li>
+        </ul>
+      </div>
+
+      <div class="adv-box disadv-box">
+        <h3>⚠️ Disadvantages</h3>
+        <ul>
+          <li>Initial implementation can be costly.</li>
+          <li>Requires continuous maintenance and awareness.</li>
+          <li>May take time to show visible benefits.</li>
+          <li>Some conservation techniques need skilled labor.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 🌍 Awareness Strategies Section -->
+<section class="awareness" style="padding:50px; background-color:#f8f8f8; text-align:center;">
+  <h2 style="color:#2e7d32;">Awareness Strategies for Soil Conservation</h2>
+  <p style="max-width:800px; margin:20px auto; line-height:1.6;">
+    Raising soil awareness is crucial for protecting our environment. Educational campaigns, school programs, 
+    and digital awareness drives help people understand the importance of soil health. Farmers, students, and 
+    communities can take part in initiatives like tree planting, composting, and sustainable farming practices.
+  </p>
+
+  <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:20px; margin-top:30px;">
+    <img src="https://cdn.pixabay.com/photo/2016/11/29/04/17/soil-1869805_960_720.jpg" 
+         alt="Soil Awareness" style="width:300px; height:200px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.3);">
+    <img src="https://cdn.pixabay.com/photo/2015/10/12/15/08/agriculture-984270_960_720.jpg" 
+         alt="Farming Awareness" style="width:300px; height:200px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.3);">
+    <img src="https://cdn.pixabay.com/photo/2020/01/29/17/31/tree-4805443_960_720.jpg" 
+         alt="Tree Planting" style="width:300px; height:200px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.3);">
+  </div>
+</section>
+
+<!-- ⚠️ Key Challenges Section -->
+<section class="challenges" style="padding:50px; background-color:#ffffff; text-align:center;">
+  <h2 style="color:#d84315;">Key Challenges in Soil Conservation</h2>
+  <ul style="list-style:none; max-width:800px; margin:20px auto; padding:0; text-align:left; line-height:1.8;">
+    <li>🌾 Soil erosion due to deforestation and improper land use.</li>
+    <li>💧 Declining fertility from overuse of chemical fertilizers.</li>
+    <li>🏭 Pollution from industrial and urban waste.</li>
+    <li>🌡️ Climate change affecting soil moisture and productivity.</li>
+    <li>🚜 Lack of awareness and sustainable farming training.</li>
+  </ul>
+</section>
+
+<!-- 📊 Challenges & Recommendations Table Image -->
+<section class="recommendations" style="padding:50px; background-color:#f8f8f8; text-align:center;">
+  <h2 style="color:#2e7d32;">Challenges & Recommendations</h2>
+  <p style="max-width:800px; margin:20px auto; line-height:1.6;">
+    The following table summarizes key soil conservation challenges and practical recommendations 
+    to promote sustainable soil management across various sectors.
+  </p>
+
+  <img src="https://i.imgur.com/6ZqVqYb.png" alt="Challenges and Recommendations Table" 
+       style="width:80%; max-width:900px; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,0.3); margin-top:30px;">
+</section>
+
+
+  <section class="conclusion" id="conclusion">
+    <h2>Conclusion</h2>
+    <p>Soil conservation is not just an environmental duty but a necessity for human survival. By adopting sustainable practices, we can restore soil health, enhance food security, and ensure a greener planet for generations to come. Every action—big or small—matters in protecting our soil, our home, and our future.</p>
+    <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80" alt="Sustainable farming and soil conservation">
+  </section>
+
+  <footer>
+    © 2025 Soil Awareness | Built with ❤️ for a Greener Earth
+  </footer>
+
+</body>
+</html>

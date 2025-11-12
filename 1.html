@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant AI Info Bot</title>
+</head>
+<body>
+    <script>
+        // JavaScript to build the entire page dynamically
+
+        // Expanded plant info responses (now includes over 50 plants)
+        const plantInfo = {
+            "roses": "Roses are flowering plants in the genus Rosa. They thrive in full sun, well-drained soil, and need regular watering. Prune in winter for best blooms!",
+            "succulents": "Succulents store water in their leaves. They prefer bright, indirect light and infrequent watering—let soil dry out between waterings to avoid rot.",
+            "tulips": "Tulips are spring-blooming bulbs. Plant in fall in well-drained soil, 6-8 inches deep. They need cold winters to bloom.",
+            "cactus": "Cacti are drought-tolerant. Water sparingly, provide lots of sunlight, and use sandy soil. They can survive in dry conditions.",
+            "basil": "Basil is an aromatic herb. Grow in full sun with moist soil. Harvest leaves regularly to encourage growth—great for cooking!",
+            "lavender": "Lavender is a fragrant perennial. It loves full sun and dry soil. Prune after flowering for bushier plants and use for teas or oils.",
+            "ferns": "Ferns are shade-loving plants with feathery leaves. Keep soil moist but not waterlogged, and provide indirect light. They're great for humid environments.",
+            "tomatoes": "Tomatoes are fruiting plants. They need full sun, support (like stakes), and regular watering. Pinch suckers for better yields.",
+            "sunflowers": "Sunflowers are tall annuals that follow the sun. Plant in full sun with well-drained soil. They attract pollinators and can grow up to 10 feet!",
+            "orchids": "Orchids are exotic flowers. They prefer indirect light, humidity, and infrequent watering. Use orchid bark as potting medium.",
+            "pothos": "Pothos (devil's ivy) is a hardy houseplant. It tolerates low light and infrequent watering. Propagate easily from cuttings.",
+            "aloe vera": "Aloe vera is a succulent with medicinal gel. Water sparingly and provide bright light. It's great for burns and skin care.",
+            "mint": "Mint is a fast-spreading herb. Grow in partial shade with moist soil. Contain it in pots to prevent overgrowth—perfect for teas!",
+            "bamboo": "Bamboo is a fast-growing grass. It prefers moist soil and partial shade. Some varieties can be invasive, so choose clumping types.",
+            "lilies": "Lilies are bulbous flowers. Plant in well-drained soil with full sun. They bloom in summer and attract bees.",
+            "geraniums": "Geraniums are colorful perennials. They love full sun and well-drained soil. Deadhead flowers to encourage more blooms.",
+            "ivy": "Ivy is a climbing vine. It thrives in shade with moist soil. Use as ground cover or for walls—watch for pests like spider mites.",
+            "daisies": "Daisies are cheerful flowers. They prefer full sun and average soil. Deadhead to prolong blooming and attract butterflies.",
+            "peonies": "Peonies are long-lived perennials with large blooms. Plant in full sun with rich soil. They need support for heavy flowers and divide every few years.",
+            "zinnias": "Zinnias are easy-to-grow annuals with bright flowers. They thrive in full sun and well-drained soil. Deadhead for continuous blooms.",
+            "rosemary": "Rosemary is an evergreen herb. It prefers full sun and dry soil. Prune regularly for shape and use in cooking or as a hedge.",
+            "carrots": "Carrots are root vegetables. Plant in loose, sandy soil with full sun. Thin seedlings and water consistently for straight roots.",
+            "snake plant": "Snake plant (Sansevieria) is a low-maintenance houseplant. It tolerates low light and infrequent watering. Great for air purification.",
+            "maple": "Maple trees are deciduous with colorful fall leaves. They need full sun, well-drained soil, and space to grow. Prune in winter.",
+            "hydrangeas": "Hydrangeas are shrubs with large flower clusters. They prefer partial shade and moist soil. Soil pH affects flower color.",
+            "chives": "Chives are onion-like herbs. Grow in full sun with moist soil. Harvest by snipping leaves—adds flavor to dishes.",
+            "spinach": "Spinach is a leafy green vegetable. It grows best in cool weather with partial shade and rich soil. Harvest outer leaves first.",
+            "jasmine": "Jasmine is a fragrant vine or shrub. It loves full sun and well-drained soil. Train on trellises for climbing varieties.",
+            "hostas": "Hostas are shade-loving perennials with lush leaves. They prefer moist soil and indirect light. Divide clumps every few years.",
+            "marigolds": "Marigolds are pest-repelling annuals. Plant in full sun with average soil. They bloom all summer and deter insects.",
+            "thyme": "Thyme is a culinary herb. It thrives in full sun and dry soil. Prune after flowering to maintain shape.",
+            "lettuce": "Lettuce is a cool-season green. Grow in partial shade with moist soil. Harvest leaves as needed for salads.",
+            "ficus": "Ficus (fig tree) is a popular houseplant. It needs bright light and consistent watering. Avoid drafts to prevent leaf drop.",
+            "begonias": "Begonias are colorful flowers. They prefer shade and moist soil. Pinch tips for bushier growth.",
+            "oregano": "Oregano is a hardy herb. Plant in full sun with well-drained soil. It spreads easily and is great for Mediterranean dishes.",
+            "broccoli": "Broccoli is a cruciferous vegetable. It needs full sun and rich soil. Harvest heads before they flower.",
+            "philodendron": "Philodendron is a trailing houseplant. It tolerates low light and moderate watering. Propagate from cuttings.",
+            "violets": "Violets (African violets) are compact houseplants. They prefer indirect light and even moisture. Avoid getting leaves wet.",
+            "elm": "Elm trees are fast-growing with arching branches. They need full sun and well-drained soil. Prone to Dutch elm disease in some areas.",
+            "petunias": "Petunias are trailing annuals. Plant in full sun with fertile soil. Deadhead for prolonged blooming.",
+            "sage": "Sage is a savory herb. It grows in full sun and dry soil. Prune regularly to encourage new growth.",
+            "kale": "Kale is a nutrient-rich green. Plant in full sun with rich soil. Harvest outer leaves for continuous production.",
+            "rubber plant": "Rubber plant (Ficus elastica) is a glossy houseplant. It prefers bright light and moderate watering. Wipe leaves for shine.",
+            "impatiens": "Impatiens are shade-tolerant flowers. They need moist soil and indirect light. Great for borders or pots.",
+            "cilantro": "Cilantro is a fast-growing herb. Grow in full sun with moist soil. Harvest leaves before it bolts to seed.",
+            "peas": "Peas are climbing vegetables. Provide support in full sun with well-drained soil. Harvest pods when plump.",
+            "yucca": "Yucca is a drought-tolerant plant. It needs full sun and sandy soil. Avoid overwatering to prevent rot.",
+            "azaleas": "Azaleas are flowering shrubs. They prefer acidic soil and partial shade. Mulch to retain moisture.",
+            "dill": "Dill is an aromatic herb. Plant in full sun with average soil. It self-seeds easily and attracts beneficial insects.",
+            "radishes": "Radishes are quick-growing roots. Sow in full sun with loose soil. Harvest in 3-4 weeks for crisp results.",
+            "spider plant": "Spider plant is a resilient houseplant. It tolerates low light and infrequent watering. Produces baby plants on runners.",
+            "holly": "Holly is an evergreen shrub. It grows in full sun to partial shade with well-drained soil. Berries are toxic to pets.",
+            "pansies": "Pansies are cool-weather flowers. Plant in full sun or partial shade with rich soil. They bloom in spring and fall.",
+            "parsley": "Parsley is a biennial herb. Grow in full sun with moist soil. Harvest outer leaves for flavor.",
+            "beets": "Beets are root vegetables. Plant in full sun with loose soil. Thin seedlings and harvest greens too.",
+            "zz plant": "ZZ plant (Zamioculcas zamiifolia) is nearly indestructible. It survives low light and drought. Great for beginners.",
+            "magnolia": "Magnolia trees have large, fragrant flowers. They need full sun and well-drained soil. Protect from harsh winds.",
+            "snapdragons": "Snapdragons are tall annuals. Plant in full sun with average soil. Pinch for bushier plants.",
+            "tarragon": "Tarragon is a licorice-flavored herb. It prefers full sun and dry soil. Propagate from cuttings.",
+            "cucumbers": "Cucumbers are vining vegetables. Provide trellises in full sun with moist soil. Harvest when young.",
+            "jade plant": "Jade plant is a succulent. Water sparingly and provide bright light. It's considered a symbol of good luck.",
+            "default": "I'm sorry, I don't have info on that plant yet. I know about over 50 plants like roses, succulents, basil, lavender, ferns, tomatoes, sunflowers, orchids, pothos, aloe vera, mint, bamboo, lilies, geraniums, ivy, daisies, peonies, zinnias, rosemary, carrots, snake plant, maple, hydrangeas, chives, spinach, jasmine, hostas, marigolds, thyme, lettuce, ficus, begonias, oregano, broccoli, philodendron, violets, elm, petunias, sage, kale, rubber plant, impatiens, cilantro, peas, yucca, azaleas, dill, radishes, spider plant, holly, pansies, parsley, beets, zz plant, magnolia, snapdragons, tarragon, cucumbers, and jade plant. Try one of those!"
+        };
+
+        // Function to get bot response
+        function getBotResponse(query) {
+            const lowerQuery = query.toLowerCase();
+            for (const plant in plantInfo) {
+                if (lowerQuery.includes(plant)) {
+                    return plantInfo[plant];
+                }
+            }
+            return plantInfo.default;
+        }
+
+        // Function to add a message to the chat
+        function addMessage(message, className) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${className}`;
+            msgDiv.textContent = message;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Build the page structure with JS
+        document.body.style.fontFamily = 'Arial, sans-serif';
+        document.body.style.backgroundColor = '#f0f8e7';
+        document.body.style.color = '#333';
+        document.body.style.margin = '0';
+        document.body.style.padding = '0';
+        document.body.style.display = 'flex';
+        document.body.style.flexDirection = 'column';
+        document.body.style.alignItems = 'center';
+
+        // Header
+        const header = document.createElement('header');
+        header.style.textAlign = 'center';
+        header.style.padding = '20px';
+        header.style.backgroundColor = '#4caf50';
+        header.style.color = 'white';
+        header.style.width = '100%';
+        const h1 = document.createElement('h1');
+        h1.textContent = '🌿 Plant AI Info Bot';
+        const p = document.createElement('p');
+        p.textContent = 'Ask me anything about plants! Type a query below.';
+        header.appendChild(h1);
+        header.appendChild(p);
+        document.body.appendChild(header);
+
+        // Main content
+        const main = document.createElement('main');
+        main.style.maxWidth = '600px';
+        main.style.width = '100%';
+        main.style.padding = '20px';
+
+        const chatContainer = document.createElement('div');
+        chatContainer.id = 'chat-container';
+        chatContainer.style.border = '1px solid #ccc';
+        chatContainer.style.borderRadius = '10px';
+        chatContainer.style.padding = '10px';
+        chatContainer.style.backgroundColor = 'white';
+        chatContainer.style.boxShadow = '0 0 10px rgba(0,0,0,0.1)';
+
+        const chatMessages = document.createElement('div');
+        chatMessages.id = 'chat-messages';
+        chatMessages.style.height = '300px';
+        chatMessages.style.overflowY = 'auto';
+        chatMessages.style.marginBottom = '10px';
+        chatMessages.style.padding = '10px';
+        chatMessages.style.borderBottom = '1px solid #eee';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'user-input';
+        input.placeholder = 'e.g., Tell me about roses';
+        input.style.width = 'calc(100% - 80px)';
+        input.style.padding = '10px';
+        input.style.border = '1px solid #ccc';
+        input.style.borderRadius = '5px';
+
+        const button = document.createElement('button');
+        button.id = 'send-btn';
+        button.textContent = 'Send';
+        button.style.padding = '10px 15px';
+        button.style.backgroundColor = '#4caf50';
+        button.style.color = 'white';
+        button.style.border = 'none';
+        button.style.borderRadius = '5px';
+        button.style.cursor = 'pointer';
+        button.onmouseover = () => button.style.backgroundColor = '#45a049';
+        button.onmouseout = () => button.style.backgroundColor = '#4caf50';
+
+        chatContainer.appendChild(chatMessages);
+        chatContainer.appendChild(input);
+        chatContainer.appendChild(button);
+        main.appendChild(chatContainer);
+        document.body.appendChild(main);
+
+        // Footer
+        const footer = document.createElement('footer');
+        footer.style.textAlign = 'center';
+        footer.style.padding = '10px';
+        footer.style.backgroundColor = '#4caf50';
+        footer.style.color = 'white';
+        footer.style.width = '100%';
+        footer.style.marginTop = '20px';
+        footer.textContent = 'Powered by Grok-inspired logic. For educational purposes.';
+        document.body.appendChild(footer);
+
+        // Event listeners for interactivity
+        button.addEventListener('click', () => {
+            const query = input.value.trim();
+            if (query) {
+                addMessage(`You: ${query}`, 'user-message');
+                const response = getBotResponse(query);
+                setTimeout(() => addMessage(`Bot: ${response}`, 'bot-message'), 500); // Simulate delay
+                input.value = '';
+            }
+        });
+
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                button.click();
+            }
+        });
+
+        // Add CSS for messages dynamically
+        const style = document.createElement('style');
+        style.textContent = `
+            .message {
+                margin: 5px 0;
+                padding: 8px;
+                border-radius: 5px;
+            }
+            .user-message {
+                background-color: #e1f5fe;
+                text-align: right;
+            }
+            .bot-message {
+                background-color: #f1f8e9;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

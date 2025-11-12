@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant AI Info Bot</title>
+    <style>
+        /* Global Styles */
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8, #c8e6c9);
+            color: #2e7d32;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            width: 100%;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 0 0 20px 20px;
+        }
+        header h1 { margin: 0; font-size: 2.5em; }
+        header p { margin: 10px 0 0; font-size: 1.1em; opacity: 0.9; }
+        main {
+            max-width: 700px;
+            width: 95%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .suggestion-btn {
+            background: #81c784;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .suggestion-btn:hover { background: #66bb6a; transform: scale(1.05); }
+        #chat-container {
+            border: 2px solid #a5d6a7;
+            border-radius: 15px;
+            padding: 15px;
+            background: white;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+        #chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            animation: fadeIn 0.5s ease-in;
+            max-width: 80%;
+        }
+        .message.user { align-self: flex-end; flex-direction: row-reverse; }
+        .message.bot { align-self: flex-start; }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .user .avatar { background: #e1f5fe; }
+        .bot .avatar { background: #f1f8e9; }
+        .message-content {
+            background: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .user .message-content { background: #c8e6c9; }
+        .timestamp {
+            font-size: 0.7em;
+            color: #666;
+            margin-top: 5px;
+            text-align: right;
+        }
+        .typing-indicator {
+            display: none;
+            font-style: italic;
+            color: #666;
+            animation: blink 1.5s infinite;
+        }
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: stretch;
+        }
+        .text-input-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        #user-input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #a5d6a7;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        #user-input:focus { border-color: #4caf50; }
+        #send-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s, transform 0.2s;
+        }
+        #send-btn:hover { background: linear-gradient(135deg, #388e3c, #43a047); transform: scale(1.05); }
+        .upload-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        #image-input {
+            display: none;
+        }
+        #upload-btn {
+            padding: 12px 20px;
+            background: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s, transform 0.2s;
+        }
+        #upload-btn:hover { background: #e68900; transform: scale(1.05); }
+        #clear-btn {
+            padding: 8px 15px;
+            background: #ff7043;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            margin-top: 10px;
+            align-self: center;
+        }
+        #clear-btn:hover { background: #e64a19; }
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 -4px 8px rgba(0,0,0,0.2);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+        @media (max-width: 600px) {
+            header h1 { font-size: 2em; }
+            #chat-container { height: 350px; }
+            .message { max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🌿 AI PLANT  Info Bot</h1>
+        <p>Your friendly guide to all things green! Ask about plants or upload a photo for identification.</p>
+    </header>
+    <main>
+        <div class="suggestions">
+            <button class="suggestion-btn" onclick="sendSuggestion('roses')">🌹 Roses</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('succulents')">🌵 Succulents</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('basil')">🌿 Basil</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('orchids')">🪴 Orchids</button>
+            <button class="suggestion-btn" onclick="sendSuggestion('tomatoes')">🍅 Tomatoes</button>
+        </div>
+        <div id="chat-container">
+            <div id="chat-messages">
+                <div class="message bot">
+                    <div class="avatar">🤖</div>
+                    <div class="message-content">
+                        Hello! I'm your Plant AI Info Bot. Ask me about any plant, or upload a photo for identification. Try "Tell me about roses" or click a suggestion above!
+                        <div class="timestamp">Just now</div>
+                    </div>
+                </div>
+            </div>
+            <div class="typing-indicator" id="typing">Bot is typing<span>.</span><span>.</span><span>.</span></div>
+            <div class="input-area">
+                <div class="text-input-area">
+                    <input type="text" id="user-input" placeholder="e.g., Tell me about roses" aria-label="Type your plant query">
+                    <button id="send-btn" aria-label="Send message">Send</button>
+                </div>
+                <div class="upload-area">
+                    <input type="file" id="image-input" accept="image/*" aria-label="Upload plant image">
+                    <button id="upload-btn" aria-label="Upload and identify">Upload Photo</button>
+                </div>
+            </div>
+            <button id="clear-btn" aria-label="Clear chat">Clear Chat</button>
+        </div>
+    </main>
+    <footer>
+        <p> For educational purposes. 🌱</p>
+    </footer>
+    <script>
+      // Plant info (complete ~55 plants, expanded descriptions)
+const plantInfo = {
+    "roses": "Roses are one of the most beloved flowering plants, known for their beauty and fragrance. They thrive in full sunlight and prefer well-drained, loamy soil rich in organic matter. Regular watering is essential, but avoid wetting the leaves to prevent fungal diseases. Pruning during winter helps shape the plant and encourages healthy, abundant blooms. Roses are also used for making perfumes, oils, and teas.",
+    
+    "succulents": "Succulents are remarkable plants that store water in their fleshy leaves, stems, or roots, allowing them to survive in arid conditions. They thrive in bright, indirect sunlight and require minimal watering—typically once every 2–3 weeks. Overwatering can lead to root rot, so let the soil dry completely between watering. These low-maintenance plants come in a wide range of shapes and colors, making them perfect for indoor décor.",
+    
+    "tulips": "Tulips are elegant, spring-blooming bulbs that add vibrant color to gardens. They should be planted in the fall, around 6–8 inches deep, in well-drained soil. Tulips need a cold winter dormancy to bloom properly in spring. They prefer full sunlight and moderate watering. Available in various colors and patterns, tulips symbolize love and rebirth, and they are popular in floral arrangements.",
+    
+    "cactus": "Cacti are hardy, drought-tolerant plants adapted to desert environments. They thrive in full sunlight and sandy, well-drained soil. Water sparingly—once every few weeks—and ensure pots have drainage holes. Overwatering is the most common cause of cactus death. With their unique shapes and spines, cacti are excellent choices for low-maintenance gardens and indoor spaces.",
+    
+    "basil": "Basil is a popular aromatic herb widely used in cooking, especially in Italian and Thai cuisines. It prefers full sun, moist but well-drained soil, and warm temperatures. Regular pruning encourages bushy growth and prevents flowering, which can make leaves bitter. Basil is also known for its antibacterial and anti-inflammatory properties and is often used in herbal remedies.",
+    
+    "lavender": "Lavender is a hardy, fragrant perennial plant cherished for its soothing aroma and beautiful purple flowers. It grows best in full sunlight and well-drained, slightly alkaline soil. Overwatering should be avoided, as lavender prefers drier conditions. Pruning after flowering keeps the plant compact. The flowers are often dried for sachets, oils, and teas, and the scent is known for promoting relaxation.",
+    
+    "ferns": "Ferns are lush, green plants that thrive in humid, shaded environments. They prefer indirect light and moist, well-drained soil. Regular misting or a humid environment helps keep their fronds vibrant. Perfect for bathrooms or shaded gardens, ferns add a tropical touch and help purify indoor air.",
+    
+    "tomatoes": "Tomatoes are sun-loving fruiting plants that grow well in nutrient-rich, well-drained soil. They require regular watering and support structures like stakes or cages. Pruning lower leaves and suckers improves air circulation and yield. Tomatoes come in many varieties and are rich in vitamins A and C, antioxidants, and lycopene, which supports heart health.",
+    
+    "sunflowers": "Sunflowers are tall, cheerful annuals that follow the movement of the sun—a phenomenon known as heliotropism. They grow best in full sunlight and fertile, well-drained soil. Water regularly but avoid waterlogging. Besides their ornamental beauty, sunflower seeds are nutritious and used for oil extraction. They also attract bees and birds, promoting pollination.",
+    
+    "orchids": "Orchids are elegant, exotic flowering plants prized for their long-lasting blooms. They prefer bright but indirect sunlight, high humidity, and infrequent watering. Most orchids thrive in loose potting media like bark or moss. Avoid overwatering and ensure good air circulation. With proper care, orchids can bloom multiple times a year and live for decades.",
+    
+    "pothos": "Pothos, also known as devil’s ivy, is a popular indoor plant due to its hardiness and tolerance of low light. It grows well in regular potting soil with occasional watering. The trailing vines make it ideal for hanging baskets or shelves. Pothos is an excellent air purifier and can be easily propagated through stem cuttings.",
+    
+    "aloe vera": "Aloe vera is a succulent plant known for its thick, fleshy leaves filled with healing gel. It requires bright sunlight and infrequent watering. Allow the soil to dry between waterings to prevent rot. Aloe gel is widely used for treating burns, skin irritations, and as a moisturizer. It also purifies indoor air.",
+    
+    "mint": "Mint is a refreshing herb known for its cooling flavor and medicinal properties. It grows quickly in moist, fertile soil with partial shade. Because it spreads aggressively, it’s best grown in pots or confined garden spaces. Mint leaves are used in teas, desserts, and home remedies for digestion and freshness.",
+    
+    "bamboo": "Bamboo is a fast-growing grass that can add a tropical feel to any landscape. It thrives in moist soil and partial sunlight. Some species can grow over a foot a day! Clumping varieties are ideal for home gardens. Bamboo is environmentally friendly, used in furniture, paper, and construction due to its strength and flexibility.",
+    
+    "lilies": "Lilies are fragrant, elegant perennials grown from bulbs. They prefer full sunlight and well-drained soil. Water moderately, and remove faded blooms to encourage more flowers. Lilies come in many colors and symbolize purity and renewal. They are often used in floral arrangements and gardens for their stunning appearance.",
+    
+    "geraniums": "Geraniums are bright and hardy flowering plants that thrive in full sunlight. They prefer slightly dry, well-drained soil and bloom continuously when deadheaded. Geraniums are often grown in pots or borders and can repel mosquitoes naturally. Their flowers come in red, pink, and white shades.",
+    
+    "ivy": "Ivy is a fast-growing vine that thrives in shaded or partially lit areas. It prefers moist, rich soil and is often used as ground cover or for wall decoration. While it adds a lush green look, ivy should be pruned regularly to control spread. It also helps purify indoor air but can be toxic to pets.",
+    
+    "daisies": "Daisies are cheerful and low-maintenance flowers that symbolize innocence and purity. They thrive in full sunlight and average, well-drained soil. Regular deadheading encourages new blooms. Daisies attract butterflies and bees, making them perfect for pollinator gardens.",
+    
+    "peonies": "Peonies are stunning, long-lived perennials known for their large, fragrant blooms. They prefer full sunlight, rich soil, and good drainage. Peonies can bloom for decades with minimal care. They are often used in weddings and bouquets due to their lush petals and sweet fragrance.",
+    
+    "zinnias": "Zinnias are vibrant, easy-to-grow annual flowers that add a splash of color to gardens. They thrive in full sunlight and well-drained soil. Regular deadheading ensures continuous blooming. Zinnias attract butterflies and are great for cut flower arrangements.",
+    
+    "rosemary": "Rosemary is a fragrant evergreen herb with needle-like leaves. It thrives in full sunlight and prefers dry, sandy soil. It is drought-tolerant and can be pruned into hedges. Besides its culinary uses, rosemary is believed to improve memory and concentration.",
+    
+    "cucumbers": "Cucumbers are vining vegetables that grow quickly in warm, sunny conditions. They prefer rich, moist soil and benefit from support like trellises. Regular watering keeps fruits tender. Cucumbers are refreshing, hydrating, and packed with vitamins, often used in salads or skincare products."
+};
+
